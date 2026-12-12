@@ -2,6 +2,11 @@
 * Tests should only be run on a test system, never a live one.
 * They have been created to help developers test and improve not only OpenCart but also modules too.
 
+## Standalone pagination checks
+
+From the repository root, run `php tests/standalone/pagination.php` with the PHP CLI.
+The checks exercise search links, URL encoding, accessibility and page ranges without a store installation or database.
+
 ## Requirements:
 * [GIT](http://git-scm.com/)
 * [Composer](https://getcomposer.org/download/)

@@ -22,85 +22,54 @@ class Pagination {
 	public $text_prev = '&lt;';
 
 	/**
-     * 
-     *
-     * @return	text
-     */
+	 * Skip the page query parameter on the first page. A placeholder in
+	 * the path still needs its numeric value, including on page one.
+	 */
+	private function pageUrl($url, $page) {
+		if ($page === 1) {
+			$url = preg_replace('/\?page=\{page\}&(?:amp;)?/', '?', $url);
+			$url = preg_replace('/(?:\?|&(?:amp;)?)page=\{page\}(?=[&#]|$)/', '', $url);
+		}
+
+		return htmlspecialchars(str_replace('{page}', (string)$page, $url), ENT_QUOTES, 'UTF-8', false);
+	}
+
+	/**
+	 * @return string
+	 */
 	public function render() {
-		$total = $this->total;
+		$limit = (int)$this->limit;
+		$num_pages = (int)ceil($this->total / ($limit > 0 ? $limit : 10));
 
-		if ($this->page < 1) {
-			$page = 1;
-		} else {
-			$page = $this->page;
+		if ($num_pages <= 1) {
+			return '';
 		}
 
-		if (!(int)$this->limit) {
-			$limit = 10;
-		} else {
-			$limit = $this->limit;
-		}
-
-		$num_links = $this->num_links;
-		$num_pages = ceil($total / $limit);
-
-		$this->url = str_replace('%7Bpage%7D', '{page}', $this->url);
-
+		$page = max(1, min((int)$this->page, $num_pages));
+		$num_links = max(1, min((int)$this->num_links, $num_pages));
+		$start = max(1, min($page - (int)floor($num_links / 2), $num_pages - $num_links + 1));
+		$end = $start + $num_links - 1;
+		$url = str_ireplace('%7Bpage%7D', '{page}', $this->url);
 		$output = '<ul class="pagination">';
 
 		if ($page > 1) {
-			$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $this->text_first . '</a></li>';
-			
-			if ($page - 1 === 1) {
-				$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $this->text_prev . '</a></li>';
-			} else {
-				$output .= '<li><a href="' . str_replace('{page}', $page - 1, $this->url) . '">' . $this->text_prev . '</a></li>';
-			}
+			$output .= '<li><a href="' . $this->pageUrl($url, 1) . '">' . $this->text_first . '</a></li>';
+			$output .= '<li><a href="' . $this->pageUrl($url, $page - 1) . '" rel="prev">' . $this->text_prev . '</a></li>';
 		}
 
-		if ($num_pages > 1) {
-			if ($num_pages <= $num_links) {
-				$start = 1;
-				$end = $num_pages;
+		for ($i = $start; $i <= $end; $i++) {
+			if ($page === $i) {
+				$output .= '<li class="active"><span aria-current="page">' . $i . '</span></li>';
 			} else {
-				$start = $page - floor($num_links / 2);
-				$end = $page + floor($num_links / 2);
-
-				if ($start < 1) {
-					$end += abs($start) + 1;
-					$start = 1;
-				}
-
-				if ($end > $num_pages) {
-					$start -= ($end - $num_pages);
-					$end = $num_pages;
-				}
-			}
-
-			for ($i = $start; $i <= $end; $i++) {
-				if ($page == $i) {
-					$output .= '<li class="active"><span>' . $i . '</span></li>';
-				} else {
-					if ($i === 1) {
-						$output .= '<li><a href="' . str_replace(array('&amp;page={page}', '?page={page}', '&page={page}'), '', $this->url) . '">' . $i . '</a></li>';
-					} else {
-						$output .= '<li><a href="' . str_replace('{page}', $i, $this->url) . '">' . $i . '</a></li>';
-					}
-				}
+				$output .= '<li><a href="' . $this->pageUrl($url, $i) . '">' . $i . '</a></li>';
 			}
 		}
 
 		if ($page < $num_pages) {
-			$output .= '<li><a href="' . str_replace('{page}', $page + 1, $this->url) . '">' . $this->text_next . '</a></li>';
-			$output .= '<li><a href="' . str_replace('{page}', $num_pages, $this->url) . '">' . $this->text_last . '</a></li>';
+			$output .= '<li><a href="' . $this->pageUrl($url, $page + 1) . '" rel="next">' . $this->text_next . '</a></li>';
+			$output .= '<li><a href="' . $this->pageUrl($url, $num_pages) . '">' . $this->text_last . '</a></li>';
 		}
 
-		$output .= '</ul>';
-
-		if ($num_pages > 1) {
-			return $output;
-		} else {
-			return '';
-		}
+		return $output . '</ul>';
 	}
 }
