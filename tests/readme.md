@@ -7,6 +7,13 @@
 From the repository root, run `php tests/standalone/pagination.php` with the PHP CLI.
 The checks exercise search links, URL encoding, accessibility and page ranges without a store installation or database.
 
+## Standalone shipping tax checks
+
+Run `php tests/standalone/tax.php` from the repository root with the PHP CLI.
+The test obtains a flat-rate quote after a change of shipping zone. It also
+checks shared rules, tax classes, payment and store address changes, empty
+results, failed lookups and resets. All rates come from in-memory fixtures.
+
 ## Requirements:
 * [GIT](http://git-scm.com/)
 * [Composer](https://getcomposer.org/download/)
